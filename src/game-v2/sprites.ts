@@ -1,30 +1,61 @@
 import type { Player, Enemy, PowerupItem } from './types'
 import { GAME_WIDTH, GAME_HEIGHT } from './physics'
 
-const _cache: Record<string, HTMLImageElement> = {}
+// Cache stores processed OffscreenCanvas (white bg removed) or HTMLImageElement for backgrounds
+const _cache: Record<string, OffscreenCanvas | HTMLImageElement> = {}
 
-function img(src: string): HTMLImageElement {
-  if (_cache[src]) return _cache[src]
+// Sprite paths that need white-background removal
+const SPRITE_PATHS = [
+  '/game/hero/idle.png', '/game/hero/run.png', '/game/hero/jump.png',
+  '/game/hero/chili_idle.png', '/game/hero/chili_run.png', '/game/hero/chili_jump.png',
+  '/game/hero/garlic_idle.png', '/game/hero/garlic_run.png', '/game/hero/garlic_jump.png',
+  '/game/hero/mega_idle.png', '/game/hero/mega_run.png', '/game/hero/mega_jump.png',
+  '/game/enemies/onion_idle.png', '/game/enemies/onion_run.png',
+  '/game/enemies/fries_idle.png', '/game/enemies/fries_run.png',
+  '/game/enemies/sauce_idle.png', '/game/enemies/sauce_run.png',
+  '/game/enemies/scooter_idle.png', '/game/enemies/scooter_run.png',
+  '/game/powerups/chili.png', '/game/powerups/garlic.png', '/game/powerups/mega.png',
+]
+
+const BG_PATHS = ['/game/bg/bg1.png', '/game/bg/bg2.png', '/game/bg/bg3.png']
+
+function removeWhiteBg(image: HTMLImageElement): OffscreenCanvas {
+  const oc = new OffscreenCanvas(image.naturalWidth, image.naturalHeight)
+  const octx = oc.getContext('2d')!
+  octx.drawImage(image, 0, 0)
+  const data = octx.getImageData(0, 0, oc.width, oc.height)
+  const px = data.data
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], g = px[i + 1], b = px[i + 2]
+    // Remove near-white pixels (tolerance 30 handles slight jpg artifacts)
+    if (r > 225 && g > 225 && b > 225) {
+      px[i + 3] = 0
+    }
+  }
+  octx.putImageData(data, 0, 0)
+  return oc
+}
+
+function loadSprite(src: string): void {
   const el = new Image()
+  el.crossOrigin = 'anonymous'
+  el.onload = () => { _cache[src] = removeWhiteBg(el) }
   el.src = src
-  _cache[src] = el
-  return el
+}
+
+function loadBg(src: string): void {
+  const el = new Image()
+  el.onload = () => { _cache[src] = el }
+  el.src = src
+}
+
+function getDrawable(src: string): OffscreenCanvas | HTMLImageElement | null {
+  return _cache[src] ?? null
 }
 
 export function preloadAll(): void {
-  const paths = [
-    '/game/hero/idle.png', '/game/hero/run.png', '/game/hero/jump.png',
-    '/game/hero/chili_idle.png', '/game/hero/chili_run.png', '/game/hero/chili_jump.png',
-    '/game/hero/garlic_idle.png', '/game/hero/garlic_run.png', '/game/hero/garlic_jump.png',
-    '/game/hero/mega_idle.png', '/game/hero/mega_run.png', '/game/hero/mega_jump.png',
-    '/game/enemies/onion_idle.png', '/game/enemies/onion_run.png',
-    '/game/enemies/fries_idle.png', '/game/enemies/fries_run.png',
-    '/game/enemies/sauce_idle.png', '/game/enemies/sauce_run.png',
-    '/game/enemies/scooter_idle.png', '/game/enemies/scooter_run.png',
-    '/game/powerups/chili.png', '/game/powerups/garlic.png', '/game/powerups/mega.png',
-    '/game/bg/bg1.png', '/game/bg/bg2.png', '/game/bg/bg3.png',
-  ]
-  paths.forEach(img)
+  SPRITE_PATHS.forEach(loadSprite)
+  BG_PATHS.forEach(loadBg)
 }
 
 function heroSrc(player: Player): string {
@@ -46,21 +77,21 @@ function drawImg(
   fallbackColor: string,
   flipX = false,
 ): void {
-  const image = img(src)
+  const drawable = getDrawable(src)
   ctx.save()
   if (flipX) {
     ctx.translate(x + w, y)
     ctx.scale(-1, 1)
-    if (image.complete && image.naturalWidth > 0) {
-      ctx.drawImage(image, 0, 0, w, h)
+    if (drawable) {
+      ctx.drawImage(drawable, 0, 0, w, h)
     } else {
       ctx.fillStyle = fallbackColor
       ctx.fillRect(0, 0, w, h)
     }
   } else {
     ctx.translate(x, y)
-    if (image.complete && image.naturalWidth > 0) {
-      ctx.drawImage(image, 0, 0, w, h)
+    if (drawable) {
+      ctx.drawImage(drawable, 0, 0, w, h)
     } else {
       ctx.fillStyle = fallbackColor
       ctx.fillRect(0, 0, w, h)
@@ -70,16 +101,17 @@ function drawImg(
 }
 
 export function drawBackground(ctx: CanvasRenderingContext2D, bgSrc: string, camera: number): void {
-  const bg = img(bgSrc)
-  if (!bg.complete || bg.naturalWidth === 0) {
+  const bg = getDrawable(bgSrc) as HTMLImageElement | null
+  if (!bg) {
     ctx.fillStyle = '#1a1a2e'
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
     return
   }
-  const parallaxX = -(camera * 0.3) % bg.naturalWidth
-  const tilesNeeded = Math.ceil(GAME_WIDTH / bg.naturalWidth) + 2
+  const bw = bg instanceof HTMLImageElement ? bg.naturalWidth : (bg as OffscreenCanvas).width
+  const parallaxX = -(camera * 0.3) % bw
+  const tilesNeeded = Math.ceil(GAME_WIDTH / bw) + 2
   for (let i = 0; i < tilesNeeded; i++) {
-    ctx.drawImage(bg, parallaxX + i * bg.naturalWidth, 0, bg.naturalWidth, GAME_HEIGHT)
+    ctx.drawImage(bg, parallaxX + i * bw, 0, bw, GAME_HEIGHT)
   }
 }
 
