@@ -1,30 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import TopBar from '../components/TopBar'
 import { useStore } from '../store'
 import { leaderboard } from '../data/leaderboard'
-import GameCanvas from '../game/GameCanvas'
-import TouchControls from '../game/ui/TouchControls'
-import { GAME_WIDTH, GAME_HEIGHT } from '../game/constants'
-
-const HEADER_H = 52
+import GameV2 from '../game-v2'
 
 export default function GamePage() {
-  const { user } = useStore()
+  const { user, addStamp } = useStore()
   const [showGame, setShowGame] = useState(false)
-  const [gameScale, setGameScale] = useState(1)
-
-  useEffect(() => {
-    function handleResize() {
-      // Scale to fill the screen width exactly. On portrait phone this is the
-      // binding constraint (960px wide game on ~390px screen = 0.406).
-      // Cap at 1 on desktop so the game never scales up beyond native size.
-      const scale = Math.min(window.innerWidth / GAME_WIDTH, 1)
-      setGameScale(scale)
-    }
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [showGame])
 
   const gameHighscore = parseInt(
     localStorage.getItem('kebab-kongen-highscore') ?? '0',
@@ -39,74 +21,85 @@ export default function GamePage() {
     : undefined
 
   if (showGame) {
-    const gameH = Math.round(GAME_HEIGHT * gameScale)
+    const scale = Math.min(window.innerWidth / 390, 1)
     return (
       <div
         style={{
           position: 'fixed',
           inset: 0,
-          // z-index 100 covers the bottom nav (z-50) and any other overlay
           zIndex: 100,
           backgroundColor: '#101827',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
         }}
       >
         {/* Back bar */}
         <div
           style={{
-            position: 'absolute',
-            top: 0, left: 0, right: 0,
-            height: HEADER_H,
+            width: '100%',
+            height: 52,
             display: 'flex',
             alignItems: 'center',
             gap: 12,
             padding: '0 16px',
             background: 'rgba(16,24,39,0.95)',
             borderBottom: '1px solid rgba(255,255,255,0.1)',
-            zIndex: 10,
+            flexShrink: 0,
           }}
         >
           <button
             onClick={() => setShowGame(false)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#e5e2e1', display: 'flex', alignItems: 'center' }}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#e5e2e1',
+              display: 'flex',
+              alignItems: 'center',
+            }}
           >
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
-          <span style={{ fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: 14, color: '#ffb3b1', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+          <span
+            style={{
+              fontFamily: 'Montserrat, sans-serif',
+              fontWeight: 700,
+              fontSize: 14,
+              color: '#ffb3b1',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+            }}
+          >
             KEBAB KONGEN
           </span>
         </div>
 
-        {/* Game canvas — scaled to fill width, anchored top-left */}
+        {/* Scaled game */}
         <div
           style={{
-            position: 'absolute',
-            top: HEADER_H,
-            left: 0,
-            width: gameH > 0 ? Math.round(GAME_WIDTH * gameScale) : '100%',
-            height: gameH,
+            flex: 1,
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
             overflow: 'hidden',
           }}
         >
           <div
             style={{
-              width: GAME_WIDTH,
-              height: GAME_HEIGHT,
-              transform: `scale(${gameScale})`,
-              transformOrigin: 'top left',
+              transform: `scale(${scale})`,
+              transformOrigin: 'top center',
             }}
           >
-            <GameCanvas
-              startLevel={1}
-              active={showGame}
-              onGameOver={() => setShowGame(false)}
-              onVictory={() => setShowGame(false)}
+            <GameV2
+              onVictory={() => {
+                addStamp()
+                setShowGame(false)
+              }}
               onMenu={() => setShowGame(false)}
             />
           </div>
         </div>
-
-        {/* Touch controls — fixed at bottom, above game overlay */}
-        <TouchControls visible={showGame} />
       </div>
     )
   }
@@ -132,7 +125,7 @@ export default function GamePage() {
           </p>
         </div>
 
-        {/* Game preview card — intentionally dark */}
+        {/* Game preview card */}
         <div
           className="relative w-full rounded-[20px] overflow-hidden cursor-pointer"
           style={{ aspectRatio: '16/9', backgroundColor: '#1A1A1A' }}
@@ -274,7 +267,6 @@ export default function GamePage() {
             })}
           </div>
 
-          {/* Current user position if outside top 3 */}
           {currentUserEntry && currentUserEntry.rank > 3 && (
             <div
               className="mt-4 rounded-full px-4 py-2 text-center text-sm"
