@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+
+    <!-- The actual resolution of the NES is 256x240.
+         Ideally, we draw in this size and scale appropriately.-->
+    <title>Super Mario Bros</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width">
+
+    <link rel="stylesheet" href="css/game.css">
+  </head>
+  <body>
+    <script type="text/javascript" src="js/util.js"></script>
+    <script type="text/javascript" src="js/input.js"></script>
+    <script type="text/javascript" src="js/resources.js"></script>
+    <script type="text/javascript" src="js/sprite.js"></script>
+    <script type="text/javascript" src="js/entity.js"></script>
+    <script type="text/javascript" src="js/pipe.js"></script>
+    <script type="text/javascript" src="js/mushroom.js"></script>
+    <script type="text/javascript" src="js/fireflower.js"></script>
+    <script type="text/javascript" src="js/star.js"></script>
+    <script type="text/javascript" src="js/fireball.js"></script>
+    <script type="text/javascript" src="js/coin.js"></script>
+    <script type="text/javascript" src="js/bcoin.js"></script>
+    <script type="text/javascript" src="js/goomba.js"></script>
+    <script type="text/javascript" src="js/koopa.js"></script>
+    <script type="text/javascript" src="js/floor.js"></script>
+    <script type="text/javascript" src="js/block.js"></script>
+    <script type="text/javascript" src="js/rubble.js"></script>
+    <script type="text/javascript" src="js/prop.js"></script>
+    <script type="text/javascript" src="js/player.js"></script>
+    <script type="text/javascript" src="js/flag.js"></script>
+    <script type="text/javascript" src="js/levels/level.js"></script>
+    <script type="text/javascript" src="js/levels/11.js"></script>
+    <script type="text/javascript" src="js/levels/11tunnel.js"></script>
+    <script type="text/javascript" src="js/game.js"></script>
+    <div class="info">
+      <p class="controls">Move: Arrow Keys, Jump: X, Run: Z</p>
+      <div class="links">My Links <br><a href="http://garrettjohnson.net">Portfolio</a> <a href="http://linkedin.com/in/garretttjohnson">LinkedIn</a> <a href="https://github.com/reruns">github</a><div>
+    </div>
+
+    <div id="touch-controls">
+      <div id="touch-left">
+        <button id="btn-left" data-key="LEFT" data-code="37">&#9664;</button>
+        <button id="btn-right" data-key="RIGHT" data-code="39">&#9654;</button>
+      </div>
+      <div id="touch-right">
+        <button id="btn-jump" data-key="JUMP" data-code="88">JUMP</button>
+      </div>
+    </div>
+
+    <style>
+      #touch-controls {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 100px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px 12px;
+        pointer-events: none;
+        z-index: 999;
+      }
+      #touch-left, #touch-right {
+        display: flex;
+        gap: 10px;
+        pointer-events: all;
+      }
+      #touch-controls button {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.4);
+        background: rgba(0,0,0,0.45);
+        color: #fff;
+        font-size: 22px;
+        font-weight: bold;
+        font-family: sans-serif;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+      }
+      #touch-controls button:active {
+        background: rgba(255,255,255,0.25);
+      }
+    </style>
+
+    <script>
+      document.querySelectorAll('#touch-controls button').forEach(function(btn) {
+        var key = btn.getAttribute('data-key');
+
+        btn.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          window.input.press(key);
+        }, { passive: false });
+
+        btn.addEventListener('touchend', function(e) {
+          e.preventDefault();
+          window.input.release(key);
+        }, { passive: false });
+
+        btn.addEventListener('touchcancel', function(e) {
+          e.preventDefault();
+          window.input.release(key);
+        }, { passive: false });
+      });
+    </script>
+  </body>
+</html>

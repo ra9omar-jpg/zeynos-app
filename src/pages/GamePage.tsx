@@ -1,12 +1,23 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import TopBar from '../components/TopBar'
 import { useStore } from '../store'
 import { leaderboard } from '../data/leaderboard'
-import GameV2 from '../game-v2'
 
 export default function GamePage() {
   const { user, addStamp } = useStore()
   const [showGame, setShowGame] = useState(false)
+
+  useEffect(() => {
+    if (!showGame) return
+    const handler = (e: MessageEvent) => {
+      if (e.data === 'zeynos-victory') {
+        addStamp()
+        setShowGame(false)
+      }
+    }
+    window.addEventListener('message', handler)
+    return () => window.removeEventListener('message', handler)
+  }, [showGame, addStamp])
 
   const gameHighscore = parseInt(
     localStorage.getItem('kebab-kongen-highscore') ?? '0',
@@ -21,85 +32,33 @@ export default function GamePage() {
     : undefined
 
   if (showGame) {
-    const scale = Math.min(window.innerWidth / 390, 1)
     return (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 100,
-          backgroundColor: '#101827',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        {/* Back bar */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, backgroundColor: '#000' }}>
         <div
           style={{
-            width: '100%',
-            height: 52,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
+            position: 'absolute',
+            top: 0, left: 0, right: 0, height: 52,
+            zIndex: 10, display: 'flex', alignItems: 'center', gap: 12,
             padding: '0 16px',
             background: 'rgba(16,24,39,0.95)',
             borderBottom: '1px solid rgba(255,255,255,0.1)',
-            flexShrink: 0,
           }}
         >
           <button
             onClick={() => setShowGame(false)}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#e5e2e1',
-              display: 'flex',
-              alignItems: 'center',
-            }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#e5e2e1', display: 'flex', alignItems: 'center' }}
           >
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
-          <span
-            style={{
-              fontFamily: 'Montserrat, sans-serif',
-              fontWeight: 700,
-              fontSize: 14,
-              color: '#ffb3b1',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-            }}
-          >
+          <span style={{ fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: 14, color: '#ffb3b1', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
             KEBAB KONGEN
           </span>
         </div>
-
-        {/* Scaled game */}
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'center',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              transform: `scale(${scale})`,
-              transformOrigin: 'top center',
-            }}
-          >
-            <GameV2
-              onVictory={() => {
-                addStamp()
-                setShowGame(false)
-              }}
-              onMenu={() => setShowGame(false)}
-            />
-          </div>
-        </div>
+        <iframe
+          src="/mario-game/index.html"
+          style={{ position: 'absolute', top: 52, left: 0, right: 0, bottom: 0, width: '100%', height: 'calc(100% - 52px)', border: 'none' }}
+          title="Kebab Kongen"
+        />
       </div>
     )
   }
