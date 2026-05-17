@@ -67,6 +67,11 @@ function heroSrc(player: Player): string {
   return `/game/hero/${state}.png`
 }
 
+// VISUAL_SCALE: sprites drawn larger than hitbox so pixel-art characters
+// (centered in 1254×1254 canvas with lots of whitespace) appear at a good size.
+// Sprites are bottom-anchored and horizontally centered on the hitbox.
+const VISUAL_SCALE = 3.2
+
 function drawImg(
   ctx: CanvasRenderingContext2D,
   src: string,
@@ -78,20 +83,26 @@ function drawImg(
   flipX = false,
 ): void {
   const drawable = getDrawable(src)
+  const dw = w * VISUAL_SCALE
+  const dh = h * VISUAL_SCALE
+  // Center horizontally, anchor bottom to hitbox bottom
+  const dx = x - (dw - w) / 2
+  const dy = y + h - dh
+
   ctx.save()
   if (flipX) {
-    ctx.translate(x + w, y)
+    ctx.translate(dx + dw, dy)
     ctx.scale(-1, 1)
     if (drawable) {
-      ctx.drawImage(drawable, 0, 0, w, h)
+      ctx.drawImage(drawable, 0, 0, dw, dh)
     } else {
       ctx.fillStyle = fallbackColor
       ctx.fillRect(0, 0, w, h)
     }
   } else {
-    ctx.translate(x, y)
+    ctx.translate(dx, dy)
     if (drawable) {
-      ctx.drawImage(drawable, 0, 0, w, h)
+      ctx.drawImage(drawable, 0, 0, dw, dh)
     } else {
       ctx.fillStyle = fallbackColor
       ctx.fillRect(0, 0, w, h)
