@@ -1,65 +1,83 @@
 import { useStore } from '../store'
 import type { Page } from '../types'
 
-interface Tab {
-  page: Page
-  label: string
-  icon: string
-}
+const TABS: { page: Page; icon: string; label: string }[] = [
+  { page: 'home',    icon: 'home',           label: 'Hjem' },
+  { page: 'order',   icon: 'restaurant_menu', label: 'Menu' },
+  { page: 'rewards', icon: 'loyalty',        label: 'Rewards' },
+  { page: 'game',    icon: 'sports_esports',  label: 'Game' },
+  { page: 'profile', icon: 'person',         label: 'Profil' },
+]
 
-const TABS: Tab[] = [
-  { page: 'home',    label: 'Hjem',   icon: 'home' },
-  { page: 'order',   label: 'Bestil', icon: 'restaurant_menu' },
-  { page: 'rewards', label: 'Bonus',  icon: 'card_giftcard' },
-  { page: 'game',    label: 'Spil',   icon: 'sports_esports' },
-  { page: 'profile', label: 'Profil', icon: 'person' },
+const GUEST_TABS: { page: Page; icon: string; label: string }[] = [
+  { page: 'order',   icon: 'restaurant_menu', label: 'Menu' },
+  { page: 'game',    icon: 'sports_esports',  label: 'Game' },
+  { page: 'welcome', icon: 'person',          label: 'Log ind' },
 ]
 
 export default function BottomNav() {
-  const { page, setPage, cartCount } = useStore()
-  const count = cartCount()
+  const { user, page, setPage, setUser } = useStore()
+  const isGuest = user?.name === 'Gest'
+  const tabs = isGuest ? GUEST_TABS : TABS
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50">
-      <div
-        className="rounded-t-2xl flex justify-around items-center px-2 py-2 pb-safe"
-        style={{ background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderTop: '1px solid rgba(0,0,0,0.08)' }}
-      >
-        {TABS.map((tab) => {
-          const active = page === tab.page
-          return (
-            <button
-              key={tab.page}
-              onClick={() => setPage(tab.page)}
-              className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all active:scale-90 relative"
-              style={{ transform: active ? 'scale(1.08)' : 'scale(1)' }}
-              aria-label={tab.label}
-              aria-current={active ? 'page' : undefined}
+    <div style={{
+      position: 'fixed',
+      bottom: 0,
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: '100%',
+      maxWidth: 448,
+      backgroundColor: '#FFFFFF',
+      borderTop: '1px solid #E5DDD9',
+      display: 'flex',
+      zIndex: 100,
+      paddingBottom: 'env(safe-area-inset-bottom)',
+    }}>
+      {tabs.map(tab => {
+        const active = page === tab.page
+        function handleClick() {
+          if (isGuest && tab.page === 'welcome') {
+            setUser(null)
+            setPage('welcome')
+          } else {
+            setPage(tab.page)
+          }
+        }
+        return (
+          <button
+            key={tab.page}
+            onClick={handleClick}
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '10px 0 8px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: active ? '#D32F2F' : '#B8A9A4',
+              gap: 2,
+            }}
+          >
+            <span
+              className={active ? 'material-symbols-rounded material-fill' : 'material-symbols-rounded'}
+              style={{ fontSize: 22 }}
             >
-              <span
-                className={`material-symbols-outlined text-2xl transition-all ${active ? 'material-fill' : ''}`}
-                style={{ color: active ? '#E63946' : '#9C8A88' }}
-              >
-                {tab.icon}
-              </span>
-              <span
-                className="font-label text-[11px] font-semibold tracking-wide transition-colors"
-                style={{ color: active ? '#E63946' : '#9C8A88' }}
-              >
-                {tab.label}
-              </span>
-
-              {tab.page === 'order' && count > 0 && (
-                <span className="absolute top-0 right-2 min-w-[16px] h-4 bg-brand-red rounded-full flex items-center justify-center px-1">
-                  <span className="text-[10px] font-bold text-white leading-none">
-                    {count > 99 ? '99+' : count}
-                  </span>
-                </span>
-              )}
-            </button>
-          )
-        })}
-      </div>
-    </nav>
+              {tab.icon}
+            </span>
+            <span style={{
+              fontFamily: 'Poppins, sans-serif',
+              fontSize: 10,
+              fontWeight: active ? 600 : 400,
+            }}>
+              {tab.label}
+            </span>
+          </button>
+        )
+      })}
+    </div>
   )
 }

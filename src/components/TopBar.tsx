@@ -1,72 +1,85 @@
 import { useStore } from '../store'
+import ZeynosLogo from './ZeynosLogo'
 
 interface TopBarProps {
   title?: string
   showCart?: boolean
+  showBack?: boolean
   onBack?: () => void
-  onCartClick?: () => void
 }
 
-export default function TopBar({ title, showCart = false, onBack, onCartClick }: TopBarProps) {
-  const { cartCount, setPage } = useStore()
+export default function TopBar({ title, showCart, showBack, onBack }: TopBarProps) {
+  const { setPage, cartCount } = useStore()
   const count = cartCount()
 
   return (
-    <header
-      className="sticky top-0 z-50 h-16 flex items-center px-4 max-w-md mx-auto w-full"
-      style={{ background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(0,0,0,0.08)' }}
-    >
-      {/* Left */}
-      <div className="w-10 flex items-center">
-        {onBack ? (
+    <div style={{
+      position: 'sticky',
+      top: 0,
+      zIndex: 50,
+      backgroundColor: '#FFFFFF',
+      borderBottom: '1px solid #E5DDD9',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 20px',
+      height: 56,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {showBack && (
           <button
             onClick={onBack}
-            className="flex items-center justify-center w-9 h-9 rounded-full active:scale-90 transition-transform"
-            aria-label="Tilbage"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1A1A1A', display: 'flex', alignItems: 'center', padding: 4 }}
           >
-            <span className="material-symbols-outlined" style={{ color: '#78716C' }}>arrow_back</span>
+            <span className="material-symbols-rounded" style={{ fontSize: 24 }}>arrow_back</span>
           </button>
+        )}
+        {title ? (
+          <span style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: 18, color: '#1A1A1A' }}>
+            {title}
+          </span>
         ) : (
-          <button
-            className="flex items-center justify-center w-9 h-9 rounded-full active:scale-90 transition-transform"
-            aria-label="Menu"
-          >
-            <span className="material-symbols-outlined" style={{ color: '#78716C' }}>menu</span>
-          </button>
+          <ZeynosLogo height={40} />
         )}
       </div>
 
-      {/* Center */}
-      <div className="flex-1 flex justify-center">
-        <h1
-          className="font-display font-bold tracking-widest uppercase text-sm"
-          style={{ letterSpacing: '0.18em', color: '#E63946' }}
+      {showCart && (
+        <button
+          onClick={() => setPage('checkout')}
+          style={{
+            position: 'relative',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 8,
+            display: 'flex',
+            alignItems: 'center',
+            color: '#1A1A1A',
+          }}
         >
-          {title ?? 'ZEYNOS KEBAB'}
-        </h1>
-      </div>
-
-      {/* Right */}
-      <div className="w-10 flex items-center justify-end">
-        {showCart ? (
-          <button
-            onClick={() => onCartClick ? onCartClick() : setPage('checkout')}
-            className="relative flex items-center justify-center w-9 h-9 rounded-full active:scale-90 transition-transform"
-            aria-label={`Kurv${count > 0 ? `, ${count} varer` : ''}`}
-          >
-            <span className="material-symbols-outlined" style={{ color: '#78716C' }}>shopping_basket</span>
-            {count > 0 && (
-              <span className="absolute top-0 right-0 min-w-[16px] h-4 bg-brand-red rounded-full flex items-center justify-center px-1">
-                <span className="text-[10px] font-bold text-white leading-none">
-                  {count > 99 ? '99+' : count}
-                </span>
-              </span>
-            )}
-          </button>
-        ) : (
-          <div className="w-9" />
-        )}
-      </div>
-    </header>
+          <span className="material-symbols-rounded" style={{ fontSize: 26 }}>shopping_bag</span>
+          {count > 0 && (
+            <span style={{
+              position: 'absolute',
+              top: 4,
+              right: 4,
+              backgroundColor: '#D32F2F',
+              color: '#fff',
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 700,
+              fontSize: 9,
+              width: 16,
+              height: 16,
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              {count}
+            </span>
+          )}
+        </button>
+      )}
+    </div>
   )
 }

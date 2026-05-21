@@ -131,4 +131,28 @@ export const menuItems: MenuItem[] = [
     category: 'drikke',
     imagePlaceholder: 'drikke',
   },
+  {
+    id: 'pepsi-33cl',
+    name: 'Pepsi 33cl',
+    description: 'Iskold Pepsi på dåse – den ikoniske ledsager til et godt måltid.',
+    price: 15,
+    category: 'drikke',
+    imagePlaceholder: 'drikke',
+  },
+  {
+    id: 'faxe-kondi-33cl',
+    name: 'Faxe Kondi 33cl',
+    description: 'Den klassiske grønne sodavand – frisk og forfriskende på dåse.',
+    price: 15,
+    category: 'drikke',
+    imagePlaceholder: 'drikke',
+  },
+  {
+    id: 'sprite-33cl',
+    name: 'Sprite 33cl',
+    description: 'Citrus-frisk Sprite på dåse – let og forfriskende.',
+    price: 15,
+    category: 'drikke',
+    imagePlaceholder: 'drikke',
+  },
 ]

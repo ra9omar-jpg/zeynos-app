@@ -1,323 +1,183 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useStore } from '../store'
 
-type Step = 0 | 1
-
 export default function WelcomePage() {
-  const store = useStore()
-  const [step, setStep] = useState<Step>(0)
-  const [name, setName] = useState('')
+  const { setUser, setPage } = useStore()
+  const [phase, setPhase] = useState<'splash' | 'login'>('splash')
   const [phone, setPhone] = useState('')
 
-  function handleContinue() {
-    if (!name.trim() || !phone.trim()) return
-    store.setUser({ name: name.trim(), phone: phone.trim(), stamps: 0, totalOrders: 0 })
-    store.setPage('home')
-  }
+  useEffect(() => {
+    if (phase === 'splash') {
+      const t = setTimeout(() => setPhase('login'), 2200)
+      return () => clearTimeout(t)
+    }
+  }, [phase])
 
-  if (step === 0) {
+  if (phase === 'splash') {
     return (
-      <div
-        style={{
-          minHeight: '100dvh',
-          backgroundColor: '#FAF8F5',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '0 24px',
-        }}
-      >
-        {/* Logo circle */}
+      <div style={{
+        minHeight: '100dvh',
+        backgroundColor: '#FFFFFF',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 0,
+      }}>
         <div
-          style={{
-            width: 96,
-            height: 96,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #E63946 0%, #f4844a 60%, #f4a261 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 32px rgba(230, 57, 70, 0.45)',
-            flexShrink: 0,
-          }}
+          className="animate-popIn"
+          style={{ animationDuration: '0.7s', animationFillMode: 'both' }}
         >
-          <span
-            style={{
-              fontFamily: "'Montserrat', sans-serif",
-              fontWeight: 700,
-              fontSize: 40,
-              color: '#ffffff',
-              lineHeight: 1,
-              userSelect: 'none',
-            }}
-          >
-            Z
-          </span>
+          <img
+            src="/logo.png"
+            alt="Zeynos Kebab"
+            style={{ width: 200, height: 'auto', objectFit: 'contain' }}
+          />
         </div>
-
-        {/* Brand name */}
-        <p
+        <div
+          className="animate-fadeIn"
           style={{
-            fontFamily: "'Montserrat', sans-serif",
-            fontWeight: 700,
-            fontSize: 32,
-            color: '#E63946',
+            fontFamily: 'Poppins, sans-serif',
+            fontSize: 11,
+            color: '#B8A9A4',
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            marginTop: 24,
-            marginBottom: 0,
-            textAlign: 'center',
+            marginTop: 16,
+            animationDelay: '0.4s',
+            animationFillMode: 'both',
           }}
         >
-          ZEYNOS KEBAB
-        </p>
-
-        {/* Tagline */}
-        <p
-          style={{
-            fontFamily: "'Inter', sans-serif",
-            fontWeight: 400,
-            fontSize: 16,
-            color: '#78716C',
-            marginTop: 8,
-            marginBottom: 0,
-            textAlign: 'center',
-          }}
-        >
-          Den ægte smag fra Herlev
-        </p>
-
-        {/* Primary button */}
-        <button
-          onClick={() => setStep(1)}
-          style={{
-            width: '100%',
-            maxWidth: 400,
-            marginTop: 40,
-            padding: '16px 0',
-            backgroundColor: '#E63946',
-            color: '#ffffff',
-            fontFamily: "'Montserrat', sans-serif",
-            fontWeight: 700,
-            fontSize: 16,
-            border: 'none',
-            borderRadius: 9999,
-            cursor: 'pointer',
-            letterSpacing: '0.04em',
-          }}
-        >
-          Kom i gang
-        </button>
-
-        {/* Secondary button */}
-        <button
-          onClick={() => setStep(1)}
-          style={{
-            marginTop: 12,
-            background: 'none',
-            border: 'none',
-            color: '#E63946',
-            fontFamily: "'Inter', sans-serif",
-            fontWeight: 400,
-            fontSize: 15,
-            cursor: 'pointer',
-            padding: '8px 0',
-          }}
-        >
-          Allerede kunde? Log ind
-        </button>
-
-        {/* Demo shortcut */}
-        <button
-          onClick={() => {
-            store.setUser({ name: 'Sara', phone: '+45 12 34 56 78', stamps: 6, totalOrders: 14 })
-            store.setPage('home')
-          }}
-          style={{
-            marginTop: 32,
-            padding: '10px 24px',
-            background: 'rgba(0,0,0,0.05)',
-            border: '1px solid rgba(0,0,0,0.12)',
-            borderRadius: 9999,
-            color: '#78716C',
-            fontFamily: "'Inter', sans-serif",
-            fontWeight: 400,
-            fontSize: 13,
-            cursor: 'pointer',
-            letterSpacing: '0.02em',
-          }}
-        >
-          Demo: Log ind som Sara
-        </button>
+          den bedste street food i byen
+        </div>
       </div>
     )
   }
 
-  // Step 1 — Create profile
+  function handleLogin(e: React.FormEvent) {
+    e.preventDefault()
+    if (phone.replace(/\D/g, '').length < 8) return
+    setUser({ name: 'Yasin', phone, stamps: 3, totalOrders: 7 })
+    setPage('home')
+  }
+
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        backgroundColor: '#FAF8F5',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '0 24px 40px',
-        color: '#1C1917',
-      }}
-    >
-      {/* Back arrow */}
-      <button
-        onClick={() => setStep(0)}
-        style={{
-          alignSelf: 'flex-start',
-          marginTop: 52,
-          marginBottom: 32,
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          padding: 0,
-          display: 'flex',
-          alignItems: 'center',
-          color: '#1C1917',
-        }}
-        aria-label="Tilbage"
-      >
-        <span
-          className="material-symbols-outlined"
-          style={{ fontSize: 28 }}
-        >
-          arrow_back
-        </span>
-      </button>
+    <div style={{
+      minHeight: '100dvh',
+      backgroundColor: '#FFFFFF',
+      display: 'flex',
+      flexDirection: 'column',
+      padding: '48px 24px 32px',
+    }}>
+      <div style={{ flex: 1 }}>
+        <div style={{ marginBottom: 48 }}>
+          <div style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 800,
+            fontSize: 30,
+            color: '#1A1A1A',
+            letterSpacing: '-0.02em',
+            marginBottom: 12,
+          }}>
+            Velkommen til zeynos
+          </div>
+          <div style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontSize: 15,
+            color: '#6B5E58',
+            lineHeight: 1.6,
+          }}>
+            Indtast dit telefonnummer for at logge ind eller oprette en profil.
+          </div>
+        </div>
 
-      {/* Title */}
-      <h1
-        style={{
-          fontFamily: "'Montserrat', sans-serif",
-          fontWeight: 700,
-          fontSize: 28,
-          color: '#1C1917',
-          margin: 0,
-          lineHeight: 1.2,
-        }}
-      >
-        Lav din profil
-      </h1>
-
-      {/* Subtitle */}
-      <p
-        style={{
-          fontFamily: "'Inter', sans-serif",
-          fontWeight: 400,
-          fontSize: 15,
-          color: '#78716C',
-          marginTop: 8,
-          marginBottom: 0,
-        }}
-      >
-        Fa adgang til stempelkort og spillerboard.
-      </p>
-
-      {/* Name field */}
-      <div style={{ marginTop: 36, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <label
-          htmlFor="welcome-name"
-          style={{
-            fontFamily: "'Inter', sans-serif",
-            fontWeight: 500,
-            fontSize: 13,
-            color: '#78716C',
-            letterSpacing: '0.04em',
-          }}
-        >
-          Dit navn
-        </label>
-        <input
-          id="welcome-name"
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Yasin"
-          autoComplete="given-name"
-          style={{
-            backgroundColor: '#F0EDE9',
-            border: '1px solid rgba(0,0,0,0.15)',
+        <form onSubmit={handleLogin}>
+          <label style={{
+            display: 'block',
+            fontFamily: 'Poppins, sans-serif',
+            fontSize: 11,
+            fontWeight: 600,
+            color: '#6B5E58',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            marginBottom: 8,
+          }}>
+            Mobilnummer
+          </label>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            border: '1.5px solid #E5DDD9',
             borderRadius: 12,
-            padding: '12px 16px',
-            fontSize: 16,
-            fontFamily: "'Inter', sans-serif",
-            color: '#1C1917',
-            outline: 'none',
-            transition: 'border-color 0.15s',
-            width: '100%',
-            boxSizing: 'border-box',
-          }}
-          onFocus={(e) => { e.currentTarget.style.borderColor = '#E9C46A' }}
-          onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(0,0,0,0.15)' }}
-        />
+            overflow: 'hidden',
+            backgroundColor: '#FAFAF9',
+            marginBottom: 16,
+          }}>
+            <div style={{
+              padding: '14px 16px',
+              fontFamily: 'Poppins, sans-serif',
+              fontSize: 15,
+              color: '#1A1A1A',
+              borderRight: '1.5px solid #E5DDD9',
+              fontWeight: 500,
+            }}>
+              🇩🇰 +45
+            </div>
+            <input
+              type="tel"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              placeholder="00 00 00 00"
+              style={{
+                flex: 1,
+                padding: '14px 16px',
+                border: 'none',
+                outline: 'none',
+                fontFamily: 'Poppins, sans-serif',
+                fontSize: 15,
+                color: '#1A1A1A',
+                backgroundColor: 'transparent',
+              }}
+            />
+          </div>
+        </form>
       </div>
 
-      {/* Phone field */}
-      <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <label
-          htmlFor="welcome-phone"
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <button
+          onClick={handleLogin as unknown as React.MouseEventHandler}
           style={{
-            fontFamily: "'Inter', sans-serif",
-            fontWeight: 500,
-            fontSize: 13,
-            color: '#78716C',
-            letterSpacing: '0.04em',
+            width: '100%',
+            padding: '16px',
+            backgroundColor: '#D32F2F',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: 9999,
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 700,
+            fontSize: 16,
+            cursor: 'pointer',
           }}
         >
-          Mobilnummer
-        </label>
-        <input
-          id="welcome-phone"
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+45 12 34 56 78"
-          autoComplete="tel"
+          Send kode
+        </button>
+        <button
+          onClick={() => { setUser({ name: 'Gest', phone: '', stamps: 0, totalOrders: 0 }); setPage('order') }}
           style={{
-            backgroundColor: '#F0EDE9',
-            border: '1px solid rgba(0,0,0,0.15)',
-            borderRadius: 12,
-            padding: '12px 16px',
-            fontSize: 16,
-            fontFamily: "'Inter', sans-serif",
-            color: '#1C1917',
-            outline: 'none',
-            transition: 'border-color 0.15s',
             width: '100%',
-            boxSizing: 'border-box',
+            padding: '16px',
+            backgroundColor: 'transparent',
+            color: '#1A1A1A',
+            border: '1.5px solid #E5DDD9',
+            borderRadius: 9999,
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 600,
+            fontSize: 16,
+            cursor: 'pointer',
           }}
-          onFocus={(e) => { e.currentTarget.style.borderColor = '#E9C46A' }}
-          onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(0,0,0,0.15)' }}
-        />
+        >
+          Fortsæt som gest
+        </button>
       </div>
-
-      {/* Continue button */}
-      <button
-        onClick={handleContinue}
-        disabled={!name.trim() || !phone.trim()}
-        style={{
-          marginTop: 24,
-          padding: '16px 0',
-          backgroundColor: !name.trim() || !phone.trim() ? 'rgba(230, 57, 70, 0.35)' : '#E63946',
-          color: !name.trim() || !phone.trim() ? 'rgba(255,255,255,0.4)' : '#ffffff',
-          fontFamily: "'Montserrat', sans-serif",
-          fontWeight: 700,
-          fontSize: 16,
-          border: 'none',
-          borderRadius: 9999,
-          cursor: !name.trim() || !phone.trim() ? 'not-allowed' : 'pointer',
-          letterSpacing: '0.04em',
-          transition: 'background-color 0.15s, color 0.15s',
-        }}
-      >
-        Fortsæt
-      </button>
     </div>
   )
 }

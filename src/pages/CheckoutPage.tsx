@@ -3,226 +3,275 @@ import TopBar from '../components/TopBar'
 import { useStore } from '../store'
 
 export default function CheckoutPage() {
-  const { cart, cartTotal, clearCart, addStamp, setPage } = useStore()
-  const [orderPlaced, setOrderPlaced] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState<'apple' | 'card'>('apple')
-  const [orderNumber] = useState(() => Math.floor(Math.random() * 900 + 100))
+  const [instructions, setInstructions] = useState('')
+  const { cart, removeFromCart, clearCart, addToCart, cartTotal, setPage, addStamp } = useStore()
 
-  const total = cartTotal()
+  function handleQtyDown(id: string, qty: number) {
+    if (qty <= 1) {
+      removeFromCart(id)
+    } else {
+      const item = cart.find(i => i.id === id)
+      if (item) {
+        removeFromCart(id)
+        addToCart({ ...item, qty: qty - 1 })
+      }
+    }
+  }
+
+  function handleQtyUp(id: string) {
+    const item = cart.find(i => i.id === id)
+    if (item) addToCart({ ...item, qty: 1 })
+  }
 
   function handlePay() {
     addStamp()
     clearCart()
-    setOrderPlaced(true)
+    setPage('orderstatus')
   }
 
-  // Success screen
-  if (orderPlaced) {
+  const subtotal = cartTotal()
+  const delivery = 29
+  const total = subtotal + delivery
+
+  if (cart.length === 0) {
     return (
-      <div
-        className="flex flex-col justify-center items-center min-h-dvh px-5 text-center"
-        style={{ backgroundColor: '#FAF8F5' }}
-      >
-        <span
-          className="material-symbols-outlined material-fill"
-          style={{ fontSize: '96px', color: '#e7c268' }}
-        >
-          check_circle
-        </span>
-        <h2
-          className="mt-4"
-          style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '28px', fontWeight: 700, color: '#1C1917' }}
-        >
-          Ordre bekræftet!
-        </h2>
-        <p className="text-body-md mt-2" style={{ color: '#78716C' }}>Klar om 15-20 min</p>
-        <p className="text-body-md font-semibold mt-1" style={{ color: '#44403C' }}>
-          Ordre #ZK{orderNumber}
-        </p>
-        <button
-          onClick={() => setPage('home')}
-          className="btn-red rounded-full px-10 py-4 font-headline text-headline-sm mt-8 active:scale-95 transition-transform"
-        >
-          Ga hjem
-        </button>
-        <p className="font-label text-sm mt-3" style={{ color: '#C0920A' }}>+1 stempel tilføjet til dit kort</p>
+      <div style={{ backgroundColor: '#FFFFFF', minHeight: '100dvh', display: 'flex', flexDirection: 'column', fontFamily: 'Poppins, sans-serif' }}>
+        <TopBar title="Din kurv" showBack onBack={() => setPage('order')} />
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '0 20px' }}>
+          <div style={{ fontSize: 18, color: '#6B5E58', textAlign: 'center' }}>Din kurv er tom</div>
+          <button
+            onClick={() => setPage('order')}
+            style={{
+              backgroundColor: '#D32F2F',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 9999,
+              padding: '14px 32px',
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 700,
+              fontSize: 15,
+              cursor: 'pointer',
+              marginTop: 8,
+            }}
+          >
+            Se menu
+          </button>
+        </div>
       </div>
     )
   }
 
-  // Checkout screen
   return (
-    <div className="flex flex-col min-h-dvh" style={{ backgroundColor: '#FAF8F5' }}>
-      <TopBar title="Betaling" onBack={() => setPage('order')} />
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100dvh', paddingBottom: 100, fontFamily: 'Poppins, sans-serif' }}>
+      <TopBar title="Din kurv" showBack onBack={() => setPage('order')} />
 
-      <div className="flex-1 overflow-y-auto hide-scrollbar px-5 pb-32">
-        {/* Header */}
-        <h1
-          className="mt-6"
-          style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '28px', fontWeight: 700, color: '#1C1917' }}
-        >
-          Din ordre
-        </h1>
-        <p className="text-body-md mt-1" style={{ color: '#78716C' }}>
-          Gennemse din ordre for betaling
-        </p>
+      <div style={{ padding: '16px 20px 0' }}>
 
-        {/* Order summary card */}
-        <div
-          className="rounded-[20px] p-4 mt-4"
-          style={{
+        {/* Page header */}
+        <div style={{ fontWeight: 700, fontSize: 22, color: '#1A1A1A', marginBottom: 16 }}>
+          Din kurv
+        </div>
+
+        {/* Cart items */}
+        {cart.map(item => (
+          <div key={item.id} style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(0,0,0,0.08)',
-            boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
-          }}
-        >
-          {cart.map((item, idx) => (
-            <div
-              key={item.id}
-              className={`flex items-center gap-3 py-3 ${idx < cart.length - 1 ? 'border-b' : ''}`}
-              style={idx < cart.length - 1 ? { borderBottomColor: 'rgba(0,0,0,0.06)' } : undefined}
-            >
-              {/* Thumbnail placeholder */}
-              <div
-                className="w-12 h-12 rounded-lg flex-shrink-0"
-                style={{ backgroundColor: '#F0EDE9' }}
-              />
-
-              {/* Name + customizations */}
-              <div className="flex-1 min-w-0">
-                <p className="text-body-md font-medium truncate" style={{ color: '#1C1917' }}>{item.name}</p>
-                {item.customizations && (
-                  <p className="text-[12px] mt-0.5 truncate" style={{ color: '#78716C' }}>
-                    {item.customizations}
-                  </p>
-                )}
+            border: '1px solid #E5DDD9',
+            borderRadius: 16,
+            padding: '14px 16px',
+            marginBottom: 12,
+            display: 'flex',
+            gap: 14,
+            alignItems: 'flex-start',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+          }}>
+            <div style={{
+              width: 60,
+              height: 60,
+              borderRadius: 12,
+              backgroundColor: '#F5F1EE',
+              flexShrink: 0,
+              overflow: 'hidden',
+            }}>
+              {item.image && <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div style={{ fontWeight: 700, fontSize: 15, color: '#1A1A1A' }}>{item.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#1A1A1A', whiteSpace: 'nowrap' }}>
+                  {item.price * item.qty} DKK
+                </div>
               </div>
+              {item.customizations && (
+                <div style={{ fontSize: 12, color: '#6B5E58', marginTop: 3 }}>{item.customizations}</div>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
+                <button
+                  onClick={() => handleQtyDown(item.id, item.qty)}
+                  style={{
+                    width: 28, height: 28, borderRadius: '50%',
+                    backgroundColor: '#FFFFFF', border: '1px solid #E5DDD9',
+                    color: '#D32F2F', cursor: 'pointer', fontSize: 18, lineHeight: '1',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontFamily: 'Poppins, sans-serif',
+                  }}
+                >
+                  -
+                </button>
+                <span style={{ fontSize: 14, color: '#1A1A1A', minWidth: 16, textAlign: 'center', fontWeight: 600 }}>{item.qty}</span>
+                <button
+                  onClick={() => handleQtyUp(item.id)}
+                  style={{
+                    width: 28, height: 28, borderRadius: '50%',
+                    backgroundColor: '#D32F2F', border: 'none',
+                    color: '#fff', cursor: 'pointer', fontSize: 18, lineHeight: '1',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontFamily: 'Poppins, sans-serif',
+                  }}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
 
-              {/* Price */}
-              <p className="text-body-md font-semibold whitespace-nowrap" style={{ color: '#F4A261' }}>
-                {item.price * item.qty},-
-              </p>
+        {/* Special instrukser */}
+        <div style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E5DDD9',
+          borderRadius: 16,
+          padding: '16px 18px',
+          marginBottom: 16,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+        }}>
+          <label style={{
+            display: 'block',
+            fontFamily: 'Poppins, sans-serif',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#1A1A1A',
+            marginBottom: 10,
+          }}>
+            Special instrukser
+          </label>
+          <textarea
+            value={instructions}
+            onChange={e => setInstructions(e.target.value)}
+            placeholder="Ingen løg, ekstra sauce, allergi..."
+            rows={3}
+            style={{
+              width: '100%',
+              border: '1.5px solid #E5DDD9',
+              borderRadius: 10,
+              padding: '10px 12px',
+              fontFamily: 'Poppins, sans-serif',
+              fontSize: 13,
+              color: '#1A1A1A',
+              backgroundColor: '#FAFAF9',
+              resize: 'none',
+              outline: 'none',
+              boxSizing: 'border-box',
+            }}
+            onFocus={e => { e.target.style.borderColor = '#D32F2F' }}
+            onBlur={e => { e.target.style.borderColor = '#E5DDD9' }}
+          />
+        </div>
+
+        {/* Order summary */}
+        <div style={{
+          backgroundColor: '#F5F1EE',
+          borderRadius: 16,
+          padding: '16px 18px',
+          marginBottom: 20,
+        }}>
+          {[
+            { label: 'Subtotal', value: `${subtotal} DKK` },
+            { label: 'Levering', value: `${delivery} DKK` },
+          ].map(row => (
+            <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+              <span style={{ fontSize: 14, color: '#6B5E58' }}>{row.label}</span>
+              <span style={{ fontSize: 13, color: '#1A1A1A' }}>{row.value}</span>
             </div>
           ))}
-
-          {/* Total row */}
-          <div
-            className="flex justify-between items-center pt-3 mt-1 border-t"
-            style={{ borderTopColor: 'rgba(0,0,0,0.08)' }}
-          >
-            <span className="text-body-md font-semibold" style={{ color: '#1C1917' }}>I alt</span>
-            <span
-              style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '20px', fontWeight: 700, color: '#F4A261' }}
-            >
-              {total},-
-            </span>
+          <div style={{ borderTop: '1px solid #E5DDD9', paddingTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <span style={{ fontWeight: 700, fontSize: 18, color: '#1A1A1A' }}>Samlet pris</span>
+            <span style={{ fontWeight: 700, fontSize: 20, color: '#1A1A1A' }}>{total} DKK</span>
           </div>
         </div>
 
-        {/* Pickup details card */}
-        <div
-          className="rounded-[20px] p-4 mt-3 flex items-center justify-between"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(0,0,0,0.08)',
-            boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-              style={{ backgroundColor: 'rgba(230,57,70,0.1)' }}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#E63946' }}>
-                schedule
-              </span>
-            </div>
-            <div>
-              <p className="text-body-md font-medium" style={{ color: '#1C1917' }}>Afhentning om 15-20 min</p>
-              <p className="text-[12px] mt-0.5" style={{ color: '#78716C' }}>
-                Zeynos Kebab, Frederikssundsvej
-              </p>
-            </div>
+        {/* Payment buttons */}
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontSize: 11, color: '#B8A9A4', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, fontFamily: 'Poppins, sans-serif' }}>
+            Hurtig betaling
           </div>
-          <button className="text-body-md font-medium ml-3 flex-shrink-0" style={{ color: '#E63946' }}>
-            Ret
-          </button>
-        </div>
-
-        {/* Loyalty bonus */}
-        <div
-          className="rounded-[20px] p-4 mt-3 flex items-center justify-between"
-          style={{
-            background: 'linear-gradient(to right, rgba(230,57,70,0.12), rgba(244,162,97,0.12))',
-            border: '1px solid rgba(244,162,97,0.3)',
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span
-              className="material-symbols-outlined material-fill"
-              style={{ fontSize: '30px', color: '#C4520A' }}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              onClick={handlePay}
+              style={{
+                flex: 1,
+                padding: '14px',
+                backgroundColor: '#000000',
+                border: 'none',
+                borderRadius: 9999,
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 700,
+                fontSize: 14,
+                color: '#FFFFFF',
+                cursor: 'pointer',
+              }}
             >
-              star
-            </span>
-            <div>
-              <p className="font-semibold text-body-md" style={{ color: '#C4520A' }}>Loyalitetsbonus</p>
-              <p className="text-[12px] mt-0.5" style={{ color: '#78716C' }}>Du optjener</p>
-            </div>
+              Apple Pay
+            </button>
+            <button
+              onClick={handlePay}
+              style={{
+                flex: 1,
+                padding: '14px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5DDD9',
+                borderRadius: 9999,
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 700,
+                fontSize: 14,
+                color: '#1A1A1A',
+                cursor: 'pointer',
+              }}
+            >
+              Google Pay
+            </button>
           </div>
-          <span
-            style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '22px', fontWeight: 700, color: '#C4520A' }}
-          >
-            +1 stempel
-          </span>
         </div>
+      </div>
 
-        {/* Payment methods */}
-        <h3
-          className="mt-5 mb-3"
-          style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '18px', fontWeight: 600, color: '#1C1917' }}
-        >
-          Betalingsmetode
-        </h3>
-        <div className="grid grid-cols-2 gap-3">
-          {/* Apple Pay */}
-          <button
-            onClick={() => setPaymentMethod('apple')}
-            className="rounded-[20px] p-4 flex flex-col items-center gap-2 transition-colors"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: paymentMethod === 'apple' ? '2px solid #E63946' : '1px solid rgba(0,0,0,0.1)',
-              boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: '28px', color: '#1C1917' }}>
-              payments
-            </span>
-            <span className="text-body-md font-medium" style={{ color: '#1C1917' }}>Apple Pay</span>
-          </button>
-
-          {/* Card */}
-          <button
-            onClick={() => setPaymentMethod('card')}
-            className="rounded-[20px] p-4 flex flex-col items-center gap-2 transition-colors"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: paymentMethod === 'card' ? '2px solid #E63946' : '1px solid rgba(0,0,0,0.1)',
-              boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: '28px', color: '#1C1917' }}>
-              credit_card
-            </span>
-            <span className="text-body-md font-medium" style={{ color: '#1C1917' }}>Kort</span>
-          </button>
-        </div>
-
-        {/* Pay button */}
+      {/* Fixed bottom Betal nu button */}
+      <div style={{
+        position: 'fixed',
+        bottom: 0,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '100%',
+        maxWidth: 448,
+        padding: '12px 20px 24px',
+        backgroundColor: '#FFFFFF',
+        borderTop: '1px solid #E5DDD9',
+      }}>
         <button
           onClick={handlePay}
-          className="btn-red w-full rounded-full py-4 font-headline text-headline-sm mt-5 shadow-fab active:scale-95 transition-transform"
+          style={{
+            width: '100%',
+            padding: '18px',
+            backgroundColor: '#D32F2F',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 9999,
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 700,
+            fontSize: 16,
+            cursor: 'pointer',
+          }}
         >
-          Betal {total},-
+          Betal nu  {total} DKK
         </button>
       </div>
     </div>

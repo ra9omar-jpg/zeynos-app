@@ -10,6 +10,8 @@ import GamePage from './pages/GamePage'
 import ProfilePage from './pages/ProfilePage'
 import AdminPage from './pages/AdminPage'
 import CheckoutPage from './pages/CheckoutPage'
+import OrderStatusPage from './pages/OrderStatusPage'
+import PrivacyPage from './pages/PrivacyPage'
 
 const NAV_PAGES: Page[] = ['home', 'order', 'rewards', 'game', 'profile']
 
@@ -25,8 +27,8 @@ export default function App() {
 
   const setUser = useCallback((u: User | null) => {
     setUserState(u)
-    if (u) saveUser(u)
-    else localStorage.removeItem('zeynos-user')
+    if (u && u.name !== 'Gest') saveUser(u)
+    else if (!u) localStorage.removeItem('zeynos-user')
   }, [])
 
   const addToCart = useCallback((item: CartItem) => {
@@ -77,6 +79,8 @@ export default function App() {
         {page === 'profile' && <ProfilePage />}
         {page === 'admin' && <AdminPage />}
         {page === 'checkout' && <CheckoutPage />}
+        {page === 'orderstatus' && <OrderStatusPage />}
+        {page === 'privacy' && <PrivacyPage />}
         {showNav && <BottomNav />}
       </div>
     </StoreContext.Provider>

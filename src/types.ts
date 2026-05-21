@@ -1,10 +1,11 @@
-export type Page = 'welcome' | 'home' | 'order' | 'rewards' | 'game' | 'profile' | 'admin' | 'checkout'
+export type Page = 'welcome' | 'home' | 'order' | 'rewards' | 'game' | 'profile' | 'admin' | 'checkout' | 'orderstatus' | 'privacy'
 
 export interface User {
   name: string
   phone: string
   stamps: number
   totalOrders: number
+  points?: number
 }
 
 export interface CartItem {

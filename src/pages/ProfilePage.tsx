@@ -1,227 +1,145 @@
-import { useState } from 'react'
 import TopBar from '../components/TopBar'
 import { useStore } from '../store'
 
-export default function ProfilePage() {
-  const { user, setUser, setPage } = useStore()
-  const [notificationsOn, setNotificationsOn] = useState(true)
+const MOCK_ORDERS = [
+  { id: 'ord-1', item: 'Shawarma Menu', date: '18. maj', price: 119, status: 'Afhentet' },
+  { id: 'ord-2', item: 'Durum Kebab x2', date: '15. maj', price: 138, status: 'Afhentet' },
+  { id: 'ord-3', item: 'Kylling Pita', date: '10. maj', price: 62, status: 'Afhentet' },
+]
 
-  const avatarLetter = user ? user.name.charAt(0).toUpperCase() : '?'
+function getInitials(name: string): string {
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+}
+
+export default function ProfilePage() {
+  const { user, setUser, setPage, addToCart } = useStore()
+
+  function handleLogout() {
+    setUser(null)
+    setPage('welcome')
+  }
 
   return (
-    <div className="min-h-screen pb-28" style={{ backgroundColor: '#FAF8F5' }}>
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100dvh', paddingBottom: 88, fontFamily: 'Poppins, sans-serif' }}>
       <TopBar title="Profil" />
 
-      {/* Section 1 — Avatar / Profile header */}
-      <div className="px-5 pt-6 pb-4 flex items-center gap-4">
-        {/* Avatar */}
-        <div
-          className="w-16 h-16 rounded-full flex items-center justify-center text-white font-display text-headline-lg shrink-0"
-          style={{
-            background: 'linear-gradient(135deg, #E63946 0%, #F4A261 100%)',
-          }}
-        >
-          {avatarLetter}
-        </div>
-
-        {/* Info */}
-        <div className="flex flex-col gap-1 min-w-0">
-          <span
-            className="truncate"
-            style={{ fontFamily: 'Montserrat, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px', color: '#1C1917' }}
-          >
-            {user ? user.name : 'Gæst'}
-          </span>
-          <span
-            style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', lineHeight: '20px', color: '#78716C' }}
-          >
-            {user ? user.phone : ''}
-          </span>
-          <span
-            className="self-start rounded-full px-2 py-0.5"
-            style={{ fontSize: '11px', lineHeight: '16px', backgroundColor: '#F5F2EF', color: '#C0920A', border: '1px solid rgba(0,0,0,0.08)' }}
-          >
-            Stamkunde
-          </span>
-        </div>
-      </div>
-
-      {/* Section 2 — Stats row */}
-      <div className="grid grid-cols-3 gap-3 mx-5 mb-5">
-        {/* Stempler */}
-        <div
-          className="rounded-[20px] p-4 flex flex-col items-center"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-        >
-          <span
-            className="font-display text-headline-lg"
-            style={{ color: '#E63946' }}
-          >
-            {user ? user.stamps : 0}
-          </span>
-          <span
-            className="mt-1"
-            style={{ fontFamily: 'Inter, sans-serif', fontSize: '12px', lineHeight: '16px', color: '#78716C' }}
-          >
-            Stempler
-          </span>
-        </div>
-
-        {/* Ordrer */}
-        <div
-          className="rounded-[20px] p-4 flex flex-col items-center"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-        >
-          <span
-            className="font-display text-headline-lg"
-            style={{ color: '#C0920A' }}
-          >
-            {user ? user.totalOrders : 0}
-          </span>
-          <span
-            className="mt-1"
-            style={{ fontFamily: 'Inter, sans-serif', fontSize: '12px', lineHeight: '16px', color: '#78716C' }}
-          >
-            Ordrer
-          </span>
-        </div>
-
-        {/* Rang */}
-        <div
-          className="rounded-[20px] p-4 flex flex-col items-center"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-        >
-          <span
-            className="font-display text-headline-lg"
-            style={{ color: '#F4A261' }}
-          >
-            #--
-          </span>
-          <span
-            className="mt-1"
-            style={{ fontFamily: 'Inter, sans-serif', fontSize: '12px', lineHeight: '16px', color: '#78716C' }}
-          >
-            Rang
-          </span>
-        </div>
-      </div>
-
-      {/* Section 3 — Menu list */}
-      <div className="mx-5 space-y-2">
-
-        {/* Ordrehistorik */}
-        <button
-          className="rounded-[20px] px-4 py-4 flex items-center justify-between w-full active:scale-[0.98] transition-transform"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-          onClick={() => alert('Historik kommer snart!')}
-        >
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#E63946' }}>receipt_long</span>
-            <span
-              style={{ fontFamily: 'Inter, sans-serif', fontSize: '15px', lineHeight: '20px', color: '#1C1917' }}
-            >
-              Ordrehistorik
-            </span>
+      <div style={{ padding: '24px 20px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 28 }}>
+          <div style={{
+            width: 64,
+            height: 64,
+            borderRadius: '50%',
+            backgroundColor: '#D32F2F',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 800,
+            fontSize: 24,
+            color: '#fff',
+            flexShrink: 0,
+          }}>
+            {getInitials(user?.name ?? 'G')}
           </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#C4B0AE' }}>chevron_right</span>
-        </button>
-
-        {/* Notifikationer */}
-        <div
-          className="rounded-[20px] px-4 py-4 flex items-center justify-between active:scale-[0.98] transition-transform"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#F4A261' }}>notifications</span>
-            <span
-              style={{ fontFamily: 'Inter, sans-serif', fontSize: '15px', lineHeight: '20px', color: '#1C1917' }}
-            >
-              Notifikationer
-            </span>
+          <div>
+            <div style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 800, fontSize: 22, color: '#1A1A1A' }}>{user?.name ?? 'Gest'}</div>
+            {user?.phone && (
+              <div style={{ fontFamily: 'Poppins, sans-serif', fontSize: 12, color: '#6B5E58', marginTop: 2 }}>+45 {user.phone}</div>
+            )}
           </div>
-          {/* Toggle */}
-          <button
-            onClick={() => setNotificationsOn(prev => !prev)}
-            aria-label="Skift notifikationer"
-            className="relative w-12 h-6 rounded-full transition-colors duration-200 shrink-0"
+        </div>
+
+        <div style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: 18, color: '#1A1A1A', marginBottom: 12 }}>
+          Mine ordrer
+        </div>
+        {MOCK_ORDERS.map(order => (
+          <div key={order.id} style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E5DDD9',
+            borderRadius: 16,
+            padding: '14px 16px',
+            marginBottom: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+          }}>
+            <div>
+              <div style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 600, fontSize: 15, color: '#1A1A1A' }}>{order.item}</div>
+              <div style={{ fontFamily: 'Poppins, sans-serif', fontSize: 11, color: '#6B5E58', marginTop: 2 }}>{order.date}</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: 14, color: '#D32F2F' }}>{order.price} DKK</div>
+                <div style={{ fontFamily: 'Poppins, sans-serif', fontSize: 11, color: '#B8A9A4', marginTop: 2 }}>{order.status}</div>
+              </div>
+              <button
+                onClick={() => {
+                  addToCart({ id: order.id, name: order.item, price: order.price, qty: 1 })
+                  setPage('checkout')
+                }}
+                style={{
+                  backgroundColor: 'transparent',
+                  border: '1px solid #D32F2F',
+                  borderRadius: 9999,
+                  padding: '6px 14px',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  color: '#D32F2F',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                Genbestil
+              </button>
+            </div>
+          </div>
+        ))}
+
+        <div style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: 18, color: '#1A1A1A', margin: '24px 0 12px' }}>
+          Indstillinger
+        </div>
+
+        {[
+          { icon: 'notifications', label: 'Notifikationer', action: undefined },
+          { icon: 'credit_card', label: 'Betaling', action: undefined },
+          { icon: 'privacy_tip', label: 'Privatlivspolitik', action: () => setPage('privacy') },
+        ].map(item => (
+          <div
+            key={item.label}
+            onClick={item.action}
             style={{
-              backgroundColor: notificationsOn ? '#E63946' : '#F0EDE9',
-              border: 'none',
+              backgroundColor: '#FFFFFF',
+              borderBottom: '1px solid #E5DDD9',
+              padding: '16px 4px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              cursor: 'pointer',
             }}
           >
-            <span
-              className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200"
-              style={{
-                left: notificationsOn ? 'calc(100% - 22px)' : '2px',
-              }}
-            />
-          </button>
-        </div>
-
-        {/* Fødselsdagsbonus */}
-        <button
-          className="rounded-[20px] px-4 py-4 flex items-center justify-between w-full active:scale-[0.98] transition-transform"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-          onClick={() => alert('Kommer snart!')}
-        >
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#C0920A' }}>cake</span>
-            <span
-              style={{ fontFamily: 'Inter, sans-serif', fontSize: '15px', lineHeight: '20px', color: '#1C1917' }}
-            >
-              Fødselsdagsbonus
-            </span>
+            <span className="material-symbols-rounded" style={{ fontSize: 22, color: '#D32F2F' }}>{item.icon}</span>
+            <span style={{ flex: 1, fontFamily: 'Poppins, sans-serif', fontSize: 15, color: '#1A1A1A' }}>{item.label}</span>
+            <span className="material-symbols-rounded" style={{ fontSize: 18, color: '#B8A9A4' }}>chevron_right</span>
           </div>
-          <span
-            style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: '#E63946' }}
-          >
-            Tilmeld
-          </span>
-        </button>
+        ))}
 
-        {/* Om Zeynos */}
         <button
-          className="rounded-[20px] px-4 py-4 flex items-center justify-between w-full active:scale-[0.98] transition-transform"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-          onClick={() => alert('Zeynos Kebab, Frederikssundsvej, Herlev. Tlf: 44 91 00 00')}
-        >
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#78716C' }}>info</span>
-            <span
-              style={{ fontFamily: 'Inter, sans-serif', fontSize: '15px', lineHeight: '20px', color: '#1C1917' }}
-            >
-              Om Zeynos
-            </span>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#C4B0AE' }}>chevron_right</span>
-        </button>
-
-        {/* Admin panel — always visible in demo */}
-        <button
-          className="rounded-[20px] px-4 py-4 flex items-center justify-between w-full active:scale-[0.98] transition-transform"
-          style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}
-          onClick={() => setPage('admin')}
-        >
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#DC2626' }}>admin_panel_settings</span>
-            <span
-              style={{ fontFamily: 'Inter, sans-serif', fontSize: '15px', lineHeight: '20px', color: '#1C1917' }}
-            >
-              Admin panel
-            </span>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#C4B0AE' }}>chevron_right</span>
-        </button>
-      </div>
-
-      {/* Section 4 — Log ud */}
-      <div className="mx-5 mt-4">
-        <button
-          className="w-full py-4 rounded-full font-headline text-headline-sm active:scale-[0.96] transition-all"
-          style={{ border: '1px solid rgba(220,38,38,0.3)', color: '#DC2626', backgroundColor: 'transparent' }}
-          onClick={() => {
-            setUser(null)
-            setPage('welcome')
+          onClick={handleLogout}
+          style={{
+            width: '100%',
+            marginTop: 24,
+            padding: '16px',
+            backgroundColor: 'transparent',
+            border: '1px solid #D32F2F',
+            borderRadius: 9999,
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 700,
+            fontSize: 15,
+            color: '#D32F2F',
+            cursor: 'pointer',
           }}
         >
           Log ud
