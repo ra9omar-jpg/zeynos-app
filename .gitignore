@@ -2,5 +2,8 @@ node_modules/
 dist/
 .DS_Store
 *.local
+.env
+.env.*
+!.env.example
 .superpowers/
 stitch_eynos_kebab_digital_experience/
