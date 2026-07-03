@@ -12,8 +12,9 @@ import AdminPage from './pages/AdminPage'
 import CheckoutPage from './pages/CheckoutPage'
 import OrderStatusPage from './pages/OrderStatusPage'
 import PrivacyPage from './pages/PrivacyPage'
+import TreadmillPage from './pages/TreadmillPage'
 
-const NAV_PAGES: Page[] = ['home', 'order', 'rewards', 'game', 'profile']
+const NAV_PAGES: Page[] = ['home', 'order', 'rewards', 'game', 'treadmill', 'profile']
 
 export default function App() {
   const [page, setPageState] = useState<Page>(() => {
@@ -81,6 +82,7 @@ export default function App() {
         {page === 'checkout' && <CheckoutPage />}
         {page === 'orderstatus' && <OrderStatusPage />}
         {page === 'privacy' && <PrivacyPage />}
+        {page === 'treadmill' && <TreadmillPage />}
         {showNav && <BottomNav />}
       </div>
     </StoreContext.Provider>

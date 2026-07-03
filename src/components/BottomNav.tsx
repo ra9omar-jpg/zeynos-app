@@ -5,6 +5,7 @@ const TABS: { page: Page; icon: string; label: string }[] = [
   { page: 'home',    icon: 'home',           label: 'Hjem' },
   { page: 'order',   icon: 'restaurant_menu', label: 'Menu' },
   { page: 'rewards', icon: 'loyalty',        label: 'Rewards' },
+  { page: 'treadmill', icon: 'directions_run', label: 'Løb' },
   { page: 'game',    icon: 'sports_esports',  label: 'Game' },
   { page: 'profile', icon: 'person',         label: 'Profil' },
 ]

@@ -1,4 +1,4 @@
-export type Page = 'welcome' | 'home' | 'order' | 'rewards' | 'game' | 'profile' | 'admin' | 'checkout' | 'orderstatus' | 'privacy'
+export type Page = 'welcome' | 'home' | 'order' | 'rewards' | 'game' | 'profile' | 'admin' | 'checkout' | 'orderstatus' | 'privacy' | 'treadmill'
 
 export interface User {
   name: string
